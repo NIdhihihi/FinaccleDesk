@@ -9,7 +9,7 @@ When measuring the duration of the call, should it include:
 
 **Why B is recommended:** From a service desk perspective, users care about total response time, not just the last attempt. This also helps identify when retries are happening frequently.
 
-**[Answer]:**
+**[Answer]:**B-Yes, The total time including all retry attempts and waits
 
 ---
 
@@ -22,7 +22,7 @@ If Gemini's response has no text (empty or missing), should `call_gemini()`:
 
 **Why A is recommended:** The docstring says 'reply: the answer's text ("" if there is none)', and handler.py can decide how to present an empty reply to the user.
 
-**[Answer]:**
+**[Answer]:**A-Yes, Return an empty string "" for the reply field
 
 ---
 

@@ -49,4 +49,51 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1 & 2: Inner function with retry decorator that makes the actual API call
+    @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+    def _make_call():
+        logger.info(f"Calling Gemini model {MODEL_NAME}")
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        return response
+    
+    # Step 3: Measure total duration including retries
+    start_time = time.time()
+    
+    try:
+        # Step 7: Wrap the call to catch retry exhaustion
+        response = _make_call()
+        
+        # Step 4: Extract reply text (empty string if missing)
+        reply = getattr(response, "text", "") or ""
+        
+        # Step 5: Read real token counts from Gemini's response
+        usage = response.usage_metadata
+        usage_metadata = {
+            "input_tokens": usage.prompt_token_count,
+            "output_tokens": usage.candidates_token_count,
+            "total_tokens": usage.total_token_count
+        }
+        
+        # Step 3 continued: Calculate duration
+        duration = time.time() - start_time
+        
+        logger.info(f"Gemini call succeeded: {usage_metadata['total_tokens']} tokens in {duration:.2f}s")
+        
+        # Step 6: Return the required dict structure
+        return {
+            "reply": reply,
+            "usage_metadata": usage_metadata,
+            "duration": duration
+        }
+        
+    except Exception as e:
+        # Step 7: All retries failed, raise GeminiAPIError
+        duration = time.time() - start_time
+        error_msg = f"Gemini API failed after 3 attempts: {type(e).__name__}: {str(e)}"
+        logger.error(f"{error_msg} (took {duration:.2f}s)")
+        raise GeminiAPIError(error_msg) from e

@@ -89,47 +89,39 @@ def clean_markdown(text: str) -> str:
 
 
 def split_into_rules(text: str) -> list[dict]:
-    """Split the handbook into rules: one passage per rule. (Module 2: yours to fill.)
-
-    Each rule starts with a heading that RULE_ID_PATTERN matches, for example "### **FIN-001 Meals**":
-    group 1 is the rule ID (FIN-001), group 2 the title (Meals). A rule's text runs from the end of its
-    heading to the start of the next heading (or to the end of the handbook), with spaces trimmed.
-
-    Return a list of dicts, in handbook order, each with:
-    rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
-    """
+    """Split handbook at rule headings, one rule per passage."""
     rules = []
     
-    # Step 1 & 2: Find all rule headings with their positions, and extract rule_id and title
+    # Find all rule headings with their positions
     matches = list(RULE_ID_PATTERN.finditer(text))
     
+    if not matches:
+        logger.warning("No rule headings found in handbook")
+        return rules
+    
     for i, match in enumerate(matches):
-        rule_id = match.group(1)  # e.g., "FIN-001"
-        title = match.group(2)    # e.g., "Meals"
+        rule_id = match.group(1)
+        title = match.group(2).strip()
         
-        # Step 3: Calculate where this rule's text starts and ends
-        text_start = match.end()  # End of the heading line
-        
-        # Text ends at the start of the next heading, or at the end of the document
+        # Extract rule text from this heading to the next heading (or end)
+        start_pos = match.end()
         if i + 1 < len(matches):
-            text_end = matches[i + 1].start()
+            end_pos = matches[i + 1].start()
         else:
-            text_end = len(text)
+            end_pos = len(text)
         
-        # Step 4: Extract and strip the rule's text
-        rule_text = text[text_start:text_end].strip()
+        rule_text = text[start_pos:end_pos].strip()
         
-        # Step 5: Build the full_content string
-        full_content = f"{rule_id} {title}\n\n{rule_text}"
-        
-        # Step 6: Add the rule dict to the list
         rules.append({
             "rule_id": rule_id,
             "title": title,
             "text": rule_text,
-            "full_content": full_content
+            "full_content": f"{rule_id} {title}\n\n{rule_text}"
         })
+        
+        logger.debug(f"Extracted rule: {rule_id} - {title} ({len(rule_text)} chars)")
     
+    logger.info(f"Split handbook into {len(rules)} rules")
     return rules
 
 

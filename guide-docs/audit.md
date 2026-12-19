@@ -100,3 +100,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 ## Finish, 2026-12-19T05:52:08Z
 **Done:** Module 3a complete: the desk's first tool for private data. An employee sees only their own expense claims, newest first. The tool has no inputs (the model can't name an employee), reads asker_id from _meta (never from the model), and fails clearly when asker is missing. All success criteria met.
 **Decision:** Updating guide-state.md and audit.md, then staging files and running key check.
+
+## Commit, 2026-12-19T05:54:25Z
+**Student said:** "proceed with commit and push onto github"
+**Done:** Staged 7 files (finnacle_mcp_server/server.py and guide-docs/), ran key check (no keys found), committed with message "Module 3a: the claims tool" (commit 7ca5225), and pushed to GitHub origin main successfully.
+**Decision:** Module 3a complete.

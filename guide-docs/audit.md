@@ -110,3 +110,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "continue"
 **Done:** Student completed their manual checks and approved.
 **Decision:** Proceeding with Finish: updating audit and guide-state, staging files, running key check, then waiting for commit message.
+
+## Module 4 complete, 2026-12-19T10:44:52Z
+**Student said:** "commit and push and make sure everythings working the way it should"
+**Done:** Committed "Module 4: Implement decide_claim() with three business rules" (7 files, 448 insertions). Pushed to origin/main. Verified: 43 tests pass, check.py 8/8 pass, end-to-end test with RC-01 as E013 (grade 2) approved automatically, working directory clean.
+**Decision:** Module 4 complete and deployed.
